@@ -71,4 +71,8 @@ public class GroupeController {
             return ResponseEntity.notFound().build();
         }
     }
+    @GetMapping("/by-club/{club}")
+    public List<Groupe> getGroupesByClub(@PathVariable String club) {
+        return groupeService.getGroupesByClub(club);
+    }
 }

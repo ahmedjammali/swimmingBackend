@@ -1,13 +1,15 @@
 package com.example.missionentreprise.entities;
 
-import com.example.missionentreprise.entities.Utilisateur;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.Entity;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.OneToMany;
+import lombok.*;
+
+import java.util.List;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Entraineur extends Utilisateur {
@@ -15,4 +17,8 @@ public class Entraineur extends Utilisateur {
     private String specialite;
     private String certification;
     private String club;
+
+    @OneToMany(mappedBy = "entraineur")
+    @JsonManagedReference
+    private List<Seance> seances;
 }

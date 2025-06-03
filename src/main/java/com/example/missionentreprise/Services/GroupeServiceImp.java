@@ -66,4 +66,9 @@ public class GroupeServiceImp implements IGroupeService {
             throw new RuntimeException("Groupe non trouvé avec id : " + groupeId);
         }
     }
+    @Override
+    public List<Groupe> getGroupesByClub(String club) {
+        return groupeRepository.findByClub(club);
+    }
+
 }

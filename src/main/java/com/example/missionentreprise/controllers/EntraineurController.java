@@ -58,7 +58,8 @@ public class EntraineurController {
 
     // UPDATE - Mettre à jour un entraîneur
     @PutMapping("/{id}")
-    public ResponseEntity<Entraineur> updateEntraineur(@PathVariable Long id, @RequestBody Entraineur entraineur) {
+    public ResponseEntity<Entraineur> updateEntraineur(@PathVariable Long id, @ModelAttribute Entraineur entraineur)
+{
         try {
             Entraineur updatedEntraineur = entraineurService.updateEntraineur(id, entraineur);
             if (updatedEntraineur != null) {

@@ -12,5 +12,7 @@ public interface IGroupeService {
     Groupe getGroupeById(Long id);
     List<Groupe> getAllGroupes();
     Groupe ajouterNageursAuGroupe(Long groupeId, List<Nageur> nageurs);
+    List<Groupe> getGroupesByClub(String club);
+
 }
 

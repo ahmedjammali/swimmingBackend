@@ -53,7 +53,6 @@ public class SeanceServiceImp implements ISeanceService {
             existing.setClub(updatedSeance.getClub());
             existing.setEntraineur(updatedSeance.getEntraineur());
             existing.setBassin(updatedSeance.getBassin());
-            existing.setParticipants(updatedSeance.getParticipants());
             return seanceRepository.save(existing);
         }).orElse(null);
     }

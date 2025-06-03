@@ -27,7 +27,9 @@ public class Groupe {
 
     @OneToMany(mappedBy = "groupe")
     @JsonManagedReference
-
     private List<Nageur> nageurs;
 
+    @OneToMany(mappedBy = "groupe")
+    @JsonManagedReference
+    private List<Seance> seances;
 }

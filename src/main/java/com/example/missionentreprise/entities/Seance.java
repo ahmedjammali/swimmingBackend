@@ -1,15 +1,14 @@
 package com.example.missionentreprise.entities;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class Seance {
@@ -27,16 +26,14 @@ public class Seance {
     private String club;
 
     @ManyToOne
+    @JsonBackReference
     private Entraineur entraineur;
 
     @ManyToOne
     private Bassin bassin;
 
-    @ManyToMany
-    @JoinTable(
-            name = "seance_participants",
-            joinColumns = @JoinColumn(name = "seance_id"),
-            inverseJoinColumns = @JoinColumn(name = "nageur_id")
-    )
-    private List<Nageur> participants;
+    @ManyToOne
+    @JoinColumn(name = "groupe_id")
+    @JsonBackReference
+    private Groupe groupe;
 }
