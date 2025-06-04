@@ -1,7 +1,8 @@
 package com.example.missionentreprise.controllers;
 
 import com.example.missionentreprise.Services.ISeanceService;
-import com.example.missionentreprise.entities.Seance;
+import com.example.missionentreprise.dtos.SeanceRequestDTO;
+import com.example.missionentreprise.dtos.SeanceResponseDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,35 +16,32 @@ public class SeanceController {
     @Autowired
     private ISeanceService seanceService;
 
-    // GET: Toutes les séances
+    // GET toutes les séances (réponse avec DTO)
     @GetMapping
-    public List<Seance> getAllSeances() {
-        return seanceService.getAllSeances();
+    public ResponseEntity<List<SeanceResponseDTO>> getAllSeances() {
+        List<SeanceResponseDTO> seances = seanceService.getAllSeances();
+        return ResponseEntity.ok(seances);
     }
 
-    // GET: Une séance par ID
+    // GET une séance par ID
     @GetMapping("/{id}")
-    public ResponseEntity<Seance> getSeanceById(@PathVariable Long id) {
+    public ResponseEntity<SeanceResponseDTO> getSeanceById(@PathVariable Long id) {
         return seanceService.getSeanceById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // POST: Créer une séance
+    // POST créer une séance (avec DTO de requête)
     @PostMapping
-    public ResponseEntity<Seance> createSeance(@RequestBody Seance seance) {
-        try {
-            Seance created = seanceService.createSeance(seance);
-            return ResponseEntity.ok(created);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(null);
-        }
+    public ResponseEntity<SeanceResponseDTO> createSeance(@RequestBody SeanceRequestDTO dto) {
+        SeanceResponseDTO created = seanceService.createSeance(dto);
+        return ResponseEntity.ok(created);  // corps non vide
     }
 
-    // PUT: Modifier une séance
+    // PUT modifier une séance
     @PutMapping("/{id}")
-    public ResponseEntity<Seance> updateSeance(@PathVariable Long id, @RequestBody Seance seance) {
-        Seance updated = seanceService.updateSeance(id, seance);
+    public ResponseEntity<SeanceResponseDTO> updateSeance(@PathVariable Long id, @RequestBody SeanceRequestDTO dto) {
+        SeanceResponseDTO updated = seanceService.updateSeance(id, dto);
         if (updated != null) {
             return ResponseEntity.ok(updated);
         } else {
@@ -51,14 +49,10 @@ public class SeanceController {
         }
     }
 
-    // DELETE: Supprimer une séance
+    // DELETE une séance
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteSeance(@PathVariable Long id) {
         seanceService.deleteSeance(id);
         return ResponseEntity.noContent().build();
-    }
-    @GetMapping("/cancelled")
-    public List<Seance> getCancelledSeances() {
-        return seanceService.getCancelledSeances();
     }
 }

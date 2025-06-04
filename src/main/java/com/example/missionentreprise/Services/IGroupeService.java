@@ -1,18 +1,14 @@
 package com.example.missionentreprise.Services;
 
-import com.example.missionentreprise.entities.Groupe;
-import com.example.missionentreprise.entities.Nageur;
+import com.example.missionentreprise.dtos.GroupeRequestDTO;
+import com.example.missionentreprise.dtos.GroupeResponseDTO;
 
 import java.util.List;
 
 public interface IGroupeService {
-    Groupe createGroupe(Groupe groupe);
-    Groupe updateGroupe(Long id, Groupe groupe);
+    GroupeResponseDTO addGroupe(GroupeRequestDTO dto);
+    GroupeResponseDTO getGroupeById(Long id);
+    List<GroupeResponseDTO> getAllGroupes();
+    GroupeResponseDTO updateGroupe(Long id, GroupeRequestDTO dto);
     void deleteGroupe(Long id);
-    Groupe getGroupeById(Long id);
-    List<Groupe> getAllGroupes();
-    Groupe ajouterNageursAuGroupe(Long groupeId, List<Nageur> nageurs);
-    List<Groupe> getGroupesByClub(String club);
-
 }
-

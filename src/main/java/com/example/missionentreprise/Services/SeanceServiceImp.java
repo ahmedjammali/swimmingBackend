@@ -1,13 +1,22 @@
 package com.example.missionentreprise.Services;
 
-import com.example.missionentreprise.entities.*;
-import com.example.missionentreprise.repositories.*;
+import com.example.missionentreprise.dtos.SeanceRequestDTO;
+import com.example.missionentreprise.dtos.SeanceResponseDTO;
+import com.example.missionentreprise.entities.Bassin;
+import com.example.missionentreprise.entities.Groupe;
+import com.example.missionentreprise.entities.Seance;
+import com.example.missionentreprise.entities.Entraineur;
+import com.example.missionentreprise.repositories.BassinRepository;
+import com.example.missionentreprise.repositories.SeanceRepository;
+import com.example.missionentreprise.repositories.EntraineurRepository;
+import com.example.missionentreprise.repositories.GroupeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 @Service
 public class SeanceServiceImp implements ISeanceService {
 
@@ -18,42 +27,109 @@ public class SeanceServiceImp implements ISeanceService {
     private EntraineurRepository entraineurRepository;
 
     @Autowired
+    private BassinRepository bassinRepository;
+
+    @Autowired
     private GroupeRepository groupeRepository;
 
-    @Override
-    public List<Seance> getAllSeances() {
-        return seanceRepository.findAll();
+    // Convertisseur Entity -> ResponseDTO
+    private SeanceResponseDTO toResponseDTO(Seance seance) {
+        SeanceResponseDTO dto = new SeanceResponseDTO();
+        dto.setId(seance.getId());
+        dto.setTitre(seance.getTitre());
+        dto.setDateDebut(seance.getDateDebut());
+        dto.setDateFin(seance.getDateFin());
+        dto.setDescription(seance.getDescription());
+        dto.setCapaciteMax(seance.getCapaciteMax());
+        dto.setEstAnnulee(seance.isEstAnnulee());
+        dto.setClub(seance.getClub());
+        dto.setEntraineurNom(seance.getEntraineur() != null ? seance.getEntraineur().getSpecialite() : null);
+        dto.setBassinNom(seance.getBassin() != null ? seance.getBassin().getNom() : null);
+        dto.setGroupeNom(seance.getGroupe() != null ? seance.getGroupe().getNom() : null);
+        return dto;
+    }
+
+    // Convertisseur RequestDTO -> Entity
+    private Seance fromRequestDTO(SeanceRequestDTO dto) {
+        Seance seance = new Seance();
+        seance.setTitre(dto.getTitre());
+        seance.setDateDebut(dto.getDateDebut());
+        seance.setDateFin(dto.getDateFin());
+        seance.setDescription(dto.getDescription());
+        seance.setCapaciteMax(dto.getCapaciteMax());
+        seance.setEstAnnulee(dto.isEstAnnulee());
+        seance.setClub(dto.getClub());
+
+        if (dto.getEntraineurId() != null) {
+            Entraineur entraineur = entraineurRepository.findById(dto.getEntraineurId())
+                    .orElseThrow(() -> new RuntimeException("Entraîneur non trouvé avec ID: " + dto.getEntraineurId()));
+            seance.setEntraineur(entraineur);
+        }
+
+        if (dto.getBassinId() != null) {
+            Bassin bassin = bassinRepository.findById(dto.getBassinId())
+                    .orElseThrow(() -> new RuntimeException("Bassin non trouvé avec ID: " + dto.getBassinId()));
+            seance.setBassin(bassin);
+        }
+
+        if (dto.getGroupeId() != null) {
+            Groupe groupe = groupeRepository.findById(dto.getGroupeId())
+                    .orElseThrow(() -> new RuntimeException("Groupe non trouvé avec ID: " + dto.getGroupeId()));
+            seance.setGroupe(groupe);
+        }
+        return seance;
     }
 
     @Override
-    public Optional<Seance> getSeanceById(Long id) {
-        return seanceRepository.findById(id);
+    public List<SeanceResponseDTO> getAllSeances() {
+        return seanceRepository.findAll().stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Seance createSeance(Seance seance) {
-        Long entraineurId = seance.getEntraineur().getId();
-        Entraineur entraineur = entraineurRepository.findById(entraineurId)
-                .orElseThrow(() -> new RuntimeException("Entraîneur non trouvé avec ID: " + entraineurId));
-        seance.setEntraineur(entraineur);
-
-
-        return seanceRepository.save(seance);
+    public Optional<SeanceResponseDTO> getSeanceById(Long id) {
+        return seanceRepository.findById(id).map(this::toResponseDTO);
     }
 
     @Override
-    public Seance updateSeance(Long id, Seance updatedSeance) {
+    public SeanceResponseDTO createSeance(SeanceRequestDTO dto) {
+        Seance seance = fromRequestDTO(dto);
+        Seance saved = seanceRepository.save(seance);
+        return toResponseDTO(saved);
+    }
+
+    @Override
+    public SeanceResponseDTO updateSeance(Long id, SeanceRequestDTO dto) {
         return seanceRepository.findById(id).map(existing -> {
-            existing.setTitre(updatedSeance.getTitre());
-            existing.setDateDebut(updatedSeance.getDateDebut());
-            existing.setDateFin(updatedSeance.getDateFin());
-            existing.setDescription(updatedSeance.getDescription());
-            existing.setCapaciteMax(updatedSeance.getCapaciteMax());
-            existing.setEstAnnulee(updatedSeance.isEstAnnulee());
-            existing.setClub(updatedSeance.getClub());
-            existing.setEntraineur(updatedSeance.getEntraineur());
-            existing.setBassin(updatedSeance.getBassin());
-            return seanceRepository.save(existing);
+            existing.setTitre(dto.getTitre());
+            existing.setDateDebut(dto.getDateDebut());
+            existing.setDateFin(dto.getDateFin());
+            existing.setDescription(dto.getDescription());
+            existing.setCapaciteMax(dto.getCapaciteMax());
+            existing.setEstAnnulee(dto.isEstAnnulee());
+            existing.setClub(dto.getClub());
+
+            if (dto.getEntraineurId() != null) {
+                Entraineur entraineur = entraineurRepository.findById(dto.getEntraineurId())
+                        .orElseThrow(() -> new RuntimeException("Entraîneur non trouvé avec ID: " + dto.getEntraineurId()));
+                existing.setEntraineur(entraineur);
+            }
+
+            if (dto.getBassinId() != null) {
+                Bassin bassin = bassinRepository.findById(dto.getBassinId())
+                        .orElseThrow(() -> new RuntimeException("Bassin non trouvé avec ID: " + dto.getBassinId()));
+                existing.setBassin(bassin);
+            }
+
+            if (dto.getGroupeId() != null) {
+                Groupe groupe = groupeRepository.findById(dto.getGroupeId())
+                        .orElseThrow(() -> new RuntimeException("Groupe non trouvé avec ID: " + dto.getGroupeId()));
+                existing.setGroupe(groupe);
+            }
+
+            Seance updated = seanceRepository.save(existing);
+            return toResponseDTO(updated);
         }).orElse(null);
     }
 
@@ -61,8 +137,12 @@ public class SeanceServiceImp implements ISeanceService {
     public void deleteSeance(Long id) {
         seanceRepository.deleteById(id);
     }
+
     @Override
-    public List<Seance> getCancelledSeances() {
-        return seanceRepository.findByEstAnnuleeTrue();
+    public List<SeanceResponseDTO> getCancelledSeances() {
+        return seanceRepository.findByEstAnnuleeTrue()
+                .stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
     }
 }

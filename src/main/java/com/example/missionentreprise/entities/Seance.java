@@ -26,14 +26,11 @@ public class Seance {
     private String club;
 
     @ManyToOne
-    @JsonBackReference
     private Entraineur entraineur;
 
     @ManyToOne
     private Bassin bassin;
 
     @ManyToOne
-    @JoinColumn(name = "groupe_id")
-    @JsonBackReference
     private Groupe groupe;
 }

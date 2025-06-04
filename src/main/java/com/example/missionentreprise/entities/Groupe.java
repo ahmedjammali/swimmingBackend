@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -11,6 +12,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(name = "groupe")
 public class Groupe {
 
     @Id
@@ -23,13 +25,14 @@ public class Groupe {
     private Niveau niveau;
 
     private int capaciteMax;
+
     private String club;
 
-    @OneToMany(mappedBy = "groupe")
-    @JsonManagedReference
-    private List<Nageur> nageurs;
+    @OneToMany(mappedBy = "groupe", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JsonManagedReference(value = "groupe-nageur")
+    private List<Nageur> nageurs = new ArrayList<>();
 
-    @OneToMany(mappedBy = "groupe")
-    @JsonManagedReference
-    private List<Seance> seances;
+    @OneToMany(mappedBy = "groupe", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JsonManagedReference(value = "groupe-seance")
+    private List<Seance> seances = new ArrayList<>();
 }
