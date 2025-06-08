@@ -11,4 +11,6 @@ public interface IGroupeService {
     List<GroupeResponseDTO> getAllGroupes();
     GroupeResponseDTO updateGroupe(Long id, GroupeRequestDTO dto);
     void deleteGroupe(Long id);
+    GroupeResponseDTO ajouterNageursAuGroupe(Long groupeId, List<Long> nageursIds);
+
 }

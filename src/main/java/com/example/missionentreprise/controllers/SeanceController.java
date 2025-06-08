@@ -3,6 +3,7 @@ package com.example.missionentreprise.controllers;
 import com.example.missionentreprise.Services.ISeanceService;
 import com.example.missionentreprise.dtos.SeanceRequestDTO;
 import com.example.missionentreprise.dtos.SeanceResponseDTO;
+import com.example.missionentreprise.entities.Attendance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -54,5 +55,10 @@ public class SeanceController {
     public ResponseEntity<Void> deleteSeance(@PathVariable Long id) {
         seanceService.deleteSeance(id);
         return ResponseEntity.noContent().build();
+    }
+    @GetMapping("/{id}/attendance")
+    public ResponseEntity<List<Attendance>> getAttendance(@PathVariable Long id) {
+        List<Attendance> attendance = seanceService.getAttendanceForSeance(id);
+        return ResponseEntity.ok(attendance);
     }
 }

@@ -96,4 +96,27 @@ public class GroupeServiceImp implements IGroupeService {
                 )).collect(Collectors.toList())
         );
     }
+    @Override
+    public GroupeResponseDTO ajouterNageursAuGroupe(Long groupeId, List<Long> nageursIds) {
+        Groupe groupe = groupeRepository.findById(groupeId)
+                .orElseThrow(() -> new RuntimeException("Groupe non trouvé avec id : " + groupeId));
+
+        List<Nageur> nageursAAjouter = nageurRepository.findAllById(nageursIds);
+
+        // Vérifier la capacité
+        if (groupe.getNageurs().size() + nageursAAjouter.size() > groupe.getCapaciteMax()) {
+            throw new IllegalArgumentException("Capacité maximale du groupe atteinte");
+        }
+
+        // Ajouter les nageurs au groupe
+        groupe.getNageurs().addAll(nageursAAjouter);
+
+        // Mettre à jour la liaison bidirectionnelle
+        nageursAAjouter.forEach(n -> n.setGroupe(groupe));
+
+        Groupe saved = groupeRepository.save(groupe);
+
+        return toDTO(saved);
+    }
+
 }

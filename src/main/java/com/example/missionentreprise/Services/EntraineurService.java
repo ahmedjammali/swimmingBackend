@@ -7,6 +7,7 @@ import com.example.missionentreprise.repositories.EntraineurRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.sql.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,22 +23,28 @@ public class EntraineurService implements IEntraineurService {
                 e.getNom(),
                 e.getPrenom(),
                 e.getEmail(),
+                e.getDateNaissance(),
+                e.getTelephone(),
                 e.getSpecialite(),
                 e.getCertification(),
                 e.getClub()
         );
     }
 
+
     private Entraineur mapToEntity(EntraineurRequestDTO dto) {
         Entraineur e = new Entraineur();
         e.setNom(dto.getNom());
         e.setPrenom(dto.getPrenom());
         e.setEmail(dto.getEmail());
+        e.setDateNaissance((Date) dto.getDateNaissance());
+        e.setTelephone(dto.getTelephone());
         e.setSpecialite(dto.getSpecialite());
         e.setCertification(dto.getCertification());
         e.setClub(dto.getClub());
         return e;
     }
+
 
     @Override
     public EntraineurResponseDTO addEntraineur(EntraineurRequestDTO dto) {

@@ -4,6 +4,7 @@ import com.example.missionentreprise.dtos.NageurDTO;
 import com.example.missionentreprise.dtos.NageurRequest;
 import com.example.missionentreprise.entities.Groupe;
 import com.example.missionentreprise.entities.Nageur;
+
 import com.example.missionentreprise.exceptions.ResourceNotFoundException;
 import com.example.missionentreprise.repositories.GroupeRepository;
 import com.example.missionentreprise.repositories.NageurRepository;
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -80,7 +82,7 @@ public class NageurServiceImpl implements NageurService {
             existingNageur.setNiveau(nageurRequest.getNiveau());
         }
         if (nageurRequest.getDateNaissance() != null) {
-            existingNageur.setDateNaissance(nageurRequest.getDateNaissance());
+            existingNageur.setDateNaissance((Date) nageurRequest.getDateNaissance());
         }
         if (nageurRequest.getClub() != null) {
             existingNageur.setClub(nageurRequest.getClub());
@@ -157,7 +159,7 @@ public class NageurServiceImpl implements NageurService {
         nageur.setEmail(request.getEmail());
         nageur.setMotDePasse(request.getMotDePasse()); // Using motDePasse instead of password
         nageur.setNiveau(request.getNiveau());
-        nageur.setDateNaissance(request.getDateNaissance());
+        nageur.setDateNaissance((Date) request.getDateNaissance());
         nageur.setClub(request.getClub());
         nageur.setSexe(request.getSexe());
         nageur.setLicence(request.getLicence());

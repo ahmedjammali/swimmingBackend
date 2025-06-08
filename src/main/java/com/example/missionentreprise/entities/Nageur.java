@@ -13,16 +13,15 @@ import java.util.Date;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Nageur extends Utilisateur {
+
     @Enumerated(EnumType.STRING)
     private Niveau niveau;
-    private Date dateNaissance;
-    private String club;
+
     private String sexe;
     private String licence;
 
     @ManyToOne
     @JoinColumn(name = "groupe_id")
     @JsonBackReference
-
     private Groupe groupe;
 }

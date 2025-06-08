@@ -22,5 +22,5 @@ public class NageurDTO {
     private String sexe;
     private String licence;
     private Long groupeId;
-    private String groupeNom;    // To display the groupe name in the UI
-}
+    private String groupeNom;}    // To display the groupe name in the UI
+

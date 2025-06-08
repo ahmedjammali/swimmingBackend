@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import lombok.*;
 
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -16,7 +17,6 @@ public class Entraineur extends Utilisateur {
 
     private String specialite;
     private String certification;
-    private String club;
 
     @OneToMany(mappedBy = "entraineur")
     @JsonManagedReference

@@ -1,6 +1,5 @@
 package com.example.missionentreprise.entities;
 
-
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -26,6 +25,9 @@ public abstract class Utilisateur {
     private String motDePasse;
     private String telephone;
     private Date dateInscription;
+    private Date dateNaissance;
+    private String club;
+
     @Lob
     @Column(columnDefinition = "LONGTEXT")
     private String image;

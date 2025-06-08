@@ -1,18 +1,15 @@
 package com.example.missionentreprise.Services;
 
+import com.example.missionentreprise.dtos.EntraineurResponseDTO;
+import com.example.missionentreprise.dtos.GroupeResponseDTO;
 import com.example.missionentreprise.dtos.SeanceRequestDTO;
 import com.example.missionentreprise.dtos.SeanceResponseDTO;
-import com.example.missionentreprise.entities.Bassin;
-import com.example.missionentreprise.entities.Groupe;
-import com.example.missionentreprise.entities.Seance;
-import com.example.missionentreprise.entities.Entraineur;
-import com.example.missionentreprise.repositories.BassinRepository;
-import com.example.missionentreprise.repositories.SeanceRepository;
-import com.example.missionentreprise.repositories.EntraineurRepository;
-import com.example.missionentreprise.repositories.GroupeRepository;
+import com.example.missionentreprise.entities.*;
+import com.example.missionentreprise.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -32,7 +29,8 @@ public class SeanceServiceImp implements ISeanceService {
     @Autowired
     private GroupeRepository groupeRepository;
 
-    // Convertisseur Entity -> ResponseDTO
+    @Autowired
+    private AttendanceRepository attendanceRepository;
     private SeanceResponseDTO toResponseDTO(Seance seance) {
         SeanceResponseDTO dto = new SeanceResponseDTO();
         dto.setId(seance.getId());
@@ -43,13 +41,33 @@ public class SeanceServiceImp implements ISeanceService {
         dto.setCapaciteMax(seance.getCapaciteMax());
         dto.setEstAnnulee(seance.isEstAnnulee());
         dto.setClub(seance.getClub());
-        dto.setEntraineurNom(seance.getEntraineur() != null ? seance.getEntraineur().getSpecialite() : null);
-        dto.setBassinNom(seance.getBassin() != null ? seance.getBassin().getNom() : null);
-        dto.setGroupeNom(seance.getGroupe() != null ? seance.getGroupe().getNom() : null);
+
+        if (seance.getEntraineur() != null) {
+            EntraineurResponseDTO entraineurDTO = new EntraineurResponseDTO();
+            entraineurDTO.setId(seance.getEntraineur().getId());
+            entraineurDTO.setNom(seance.getEntraineur().getNom());
+            entraineurDTO.setSpecialite(seance.getEntraineur().getSpecialite());
+            dto.setEntraineur(entraineurDTO);
+        }
+
+        if (seance.getBassin() != null) {
+            Bassin bassinDTO = new Bassin();
+            bassinDTO.setId(seance.getBassin().getId());
+            bassinDTO.setNom(seance.getBassin().getNom());
+            dto.setBassin(bassinDTO);
+        }
+
+        if (seance.getGroupe() != null) {
+            GroupeResponseDTO groupeDTO = new GroupeResponseDTO();
+            groupeDTO.setId(seance.getGroupe().getId());
+            groupeDTO.setNom(seance.getGroupe().getNom());
+            dto.setGroupe(groupeDTO);
+        }
+
         return dto;
     }
 
-    // Convertisseur RequestDTO -> Entity
+
     private Seance fromRequestDTO(SeanceRequestDTO dto) {
         Seance seance = new Seance();
         seance.setTitre(dto.getTitre());
@@ -145,4 +163,27 @@ public class SeanceServiceImp implements ISeanceService {
                 .map(this::toResponseDTO)
                 .collect(Collectors.toList());
     }
+    @Override
+    public List<Attendance> getAttendanceForSeance(Long seanceId) {
+        // Récupérer la séance avec son groupe
+        Seance seance = seanceRepository.findById(seanceId)
+                .orElseThrow(() -> new RuntimeException("Séance non trouvée"));
+
+        Groupe groupe = seance.getGroupe(); // On récupère le groupe lié à la séance
+
+        // Récupérer tous les nageurs du groupe
+        List<Nageur> nageursDuGroupe = groupe.getNageurs();
+
+        // Récupérer les présences liées à la séance
+        List<Attendance> presencesSeance = attendanceRepository.findBySeanceId(seanceId);
+
+        // Filtrer pour ne garder que les présences dont le nageur est dans le groupe
+        return presencesSeance.stream()
+                .filter(a -> nageursDuGroupe.stream()
+                        .anyMatch(n -> n.getId().equals(a.getNageurId())))
+                .collect(Collectors.toList());
+    }
+
+
+
 }

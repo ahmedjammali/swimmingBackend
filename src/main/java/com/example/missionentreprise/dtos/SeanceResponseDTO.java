@@ -1,5 +1,6 @@
 package com.example.missionentreprise.dtos;
 
+import com.example.missionentreprise.entities.Bassin;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -17,7 +18,7 @@ public class SeanceResponseDTO {
     private int capaciteMax;
     private boolean estAnnulee;
     private String club;
-    private String entraineurNom;
-    private String bassinNom;
-    private String groupeNom;
+    private EntraineurResponseDTO entraineur;
+    private Bassin bassin;
+    private GroupeResponseDTO groupe;
 }
