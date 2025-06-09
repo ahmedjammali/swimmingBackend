@@ -62,4 +62,9 @@ public class NageurController {
         List<NageurDTO> nageurs = nageurService.getNageursByClub(club);
         return ResponseEntity.ok(nageurs);
     }
+    @GetMapping("/count")
+    public long getNageurCount() {
+        return nageurService.countSwimmers();
+    }
+
 }

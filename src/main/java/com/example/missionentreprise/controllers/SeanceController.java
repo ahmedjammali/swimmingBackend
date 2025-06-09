@@ -1,6 +1,8 @@
 package com.example.missionentreprise.controllers;
 
 import com.example.missionentreprise.Services.ISeanceService;
+import com.example.missionentreprise.dtos.AttendanceRequestDTO;
+import com.example.missionentreprise.dtos.AttendanceResponseDTO;
 import com.example.missionentreprise.dtos.SeanceRequestDTO;
 import com.example.missionentreprise.dtos.SeanceResponseDTO;
 import com.example.missionentreprise.entities.Attendance;
@@ -9,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
+@CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/seances")
 public class SeanceController {
@@ -56,9 +58,19 @@ public class SeanceController {
         seanceService.deleteSeance(id);
         return ResponseEntity.noContent().build();
     }
-    @GetMapping("/{id}/attendance")
-    public ResponseEntity<List<Attendance>> getAttendance(@PathVariable Long id) {
-        List<Attendance> attendance = seanceService.getAttendanceForSeance(id);
-        return ResponseEntity.ok(attendance);
+    @GetMapping("/{seanceId}/attendances")
+    public ResponseEntity<List<AttendanceResponseDTO>> getAttendanceForSeance(@PathVariable Long seanceId) {
+        List<AttendanceResponseDTO> attendances = seanceService.getAttendanceForSeanceDTO(seanceId);
+        return ResponseEntity.ok(attendances);
+    }
+    @PostMapping("/{seanceId}/attendances")
+    public ResponseEntity<Void> saveAttendanceForSeance(@PathVariable Long seanceId,
+                                                        @RequestBody List<AttendanceRequestDTO> attendanceRequestDTOs) {
+        seanceService.saveAttendanceForSeance(seanceId, attendanceRequestDTOs);
+        return ResponseEntity.ok().build();
+    }
+    @GetMapping("/count")
+    public long getSeanceCount() {
+        return seanceService.countSessions();
     }
 }

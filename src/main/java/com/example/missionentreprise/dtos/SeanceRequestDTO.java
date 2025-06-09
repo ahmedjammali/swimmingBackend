@@ -1,6 +1,7 @@
 
 package com.example.missionentreprise.dtos;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -11,7 +12,11 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class SeanceRequestDTO {
     private String titre;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+
     private LocalDateTime dateDebut;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+
     private LocalDateTime dateFin;
     private String description;
     private int capaciteMax;

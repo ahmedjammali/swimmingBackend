@@ -11,15 +11,19 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-    public class Attendance {
-        @Id
-        @GeneratedValue(strategy = GenerationType.IDENTITY)
-        private Long id;
+public class Attendance {
 
-        private Long nageurId;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-        private Boolean isPresent;
+    private Boolean isPresent;
 
-        @ManyToOne(fetch = FetchType.LAZY)
-        @JoinColumn(name = "seance_id")
-        private Seance seance;}
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "seance_id")
+    private Seance seance;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "nageur_id")
+    private Nageur nageur;
+}

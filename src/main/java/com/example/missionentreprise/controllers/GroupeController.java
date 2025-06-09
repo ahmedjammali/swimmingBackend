@@ -41,4 +41,9 @@ public class GroupeController {
     public void delete(@PathVariable Long id) {
         groupeService.deleteGroupe(id);
     }
+
+    @GetMapping("/count")
+    public long getGroupeCount() {
+        return groupeService.countGroups();
+    }
 }

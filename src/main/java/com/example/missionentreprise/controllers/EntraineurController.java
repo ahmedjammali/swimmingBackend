@@ -41,4 +41,8 @@ public class EntraineurController {
     public ResponseEntity<List<EntraineurResponseDTO>> getAll() {
         return ResponseEntity.ok(entraineurService.getAllEntraineurs());
     }
+    @GetMapping("/count")
+    public long getEntraineurCount() {
+        return entraineurService.countCoaches();
+    }
 }

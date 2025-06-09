@@ -1,5 +1,7 @@
 package com.example.missionentreprise.Services;
 
+import com.example.missionentreprise.dtos.AttendanceRequestDTO;
+import com.example.missionentreprise.dtos.AttendanceResponseDTO;
 import com.example.missionentreprise.dtos.SeanceRequestDTO;
 import com.example.missionentreprise.dtos.SeanceResponseDTO;
 import com.example.missionentreprise.entities.Attendance;
@@ -17,7 +19,13 @@ public interface ISeanceService {
 
     void deleteSeance(Long id);
     List<SeanceResponseDTO> getCancelledSeances();
-    List<Attendance> getAttendanceForSeance(Long seanceId) ;
+
+    List<AttendanceResponseDTO> getAttendanceForSeanceDTO(Long seanceId);
+
+    // Dans ISeanceService
+    void saveAttendanceForSeance(Long seanceId, List<AttendanceRequestDTO> attendanceDTOs);
+    public long countSessions() ;
+
 
     }
 

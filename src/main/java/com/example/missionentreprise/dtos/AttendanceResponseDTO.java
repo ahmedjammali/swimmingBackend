@@ -12,6 +12,15 @@ import lombok.Setter;
 public class AttendanceResponseDTO {
     private Long id;
     private Long nageurId;
+    private String nageurNom;
     private Long seanceId;
     private Boolean isPresent;
+
+    public AttendanceResponseDTO(Long id, Long nageurId, Long seanceId, Boolean isPresent) {
+        this.id = id;
+        this.nageurId = nageurId;
+        this.seanceId = seanceId;
+        this.isPresent = isPresent;
+    }
+
 }

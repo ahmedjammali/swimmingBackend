@@ -7,7 +7,6 @@ import com.example.missionentreprise.repositories.EntraineurRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.sql.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -31,20 +30,24 @@ public class EntraineurService implements IEntraineurService {
         );
     }
 
-
     private Entraineur mapToEntity(EntraineurRequestDTO dto) {
         Entraineur e = new Entraineur();
         e.setNom(dto.getNom());
         e.setPrenom(dto.getPrenom());
         e.setEmail(dto.getEmail());
-        e.setDateNaissance((Date) dto.getDateNaissance());
+        e.setMotDePasse(dto.getMotDePasse());
+
+        if (dto.getDateNaissance() != null) {
+            e.setDateNaissance(new java.sql.Date(dto.getDateNaissance().getTime())); // conversion
+        }
+
         e.setTelephone(dto.getTelephone());
         e.setSpecialite(dto.getSpecialite());
         e.setCertification(dto.getCertification());
         e.setClub(dto.getClub());
+
         return e;
     }
-
 
     @Override
     public EntraineurResponseDTO addEntraineur(EntraineurRequestDTO dto) {
@@ -54,18 +57,31 @@ public class EntraineurService implements IEntraineurService {
 
     @Override
     public EntraineurResponseDTO updateEntraineur(Long id, EntraineurRequestDTO dto) {
-        Entraineur e = entraineurRepository.findById(id).orElseThrow(() -> new RuntimeException("Not found"));
+        Entraineur e = entraineurRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Entraîneur non trouvé"));
+
         e.setNom(dto.getNom());
         e.setPrenom(dto.getPrenom());
         e.setEmail(dto.getEmail());
+        e.setMotDePasse(dto.getMotDePasse());
+
+        if (dto.getDateNaissance() != null) {
+            e.setDateNaissance(new java.sql.Date(dto.getDateNaissance().getTime()));
+        }
+
+        e.setTelephone(dto.getTelephone());
         e.setSpecialite(dto.getSpecialite());
         e.setCertification(dto.getCertification());
         e.setClub(dto.getClub());
+
         return mapToDTO(entraineurRepository.save(e));
     }
 
     @Override
     public void deleteEntraineur(Long id) {
+        if (!entraineurRepository.existsById(id)) {
+            throw new RuntimeException("Entraîneur non trouvé");
+        }
         entraineurRepository.deleteById(id);
     }
 
@@ -73,11 +89,18 @@ public class EntraineurService implements IEntraineurService {
     public EntraineurResponseDTO getEntraineur(Long id) {
         return entraineurRepository.findById(id)
                 .map(this::mapToDTO)
-                .orElseThrow(() -> new RuntimeException("Not found"));
+                .orElseThrow(() -> new RuntimeException("Entraîneur non trouvé"));
     }
 
     @Override
     public List<EntraineurResponseDTO> getAllEntraineurs() {
-        return entraineurRepository.findAll().stream().map(this::mapToDTO).collect(Collectors.toList());
+        return entraineurRepository.findAll()
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+    @Override
+    public long countCoaches() {
+        return entraineurRepository.count();
     }
 }

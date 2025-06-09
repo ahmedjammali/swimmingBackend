@@ -27,6 +27,7 @@ public abstract class Utilisateur {
     private Date dateInscription;
     private Date dateNaissance;
     private String club;
+    private String sexe;
 
     @Lob
     @Column(columnDefinition = "LONGTEXT")

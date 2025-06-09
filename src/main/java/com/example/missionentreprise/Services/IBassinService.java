@@ -15,4 +15,6 @@ public interface IBassinService {
     Bassin getBassinById(Long id);
 
     List<Bassin> getAllBassins();
-}
+    public long countPools() ;
+
+    }

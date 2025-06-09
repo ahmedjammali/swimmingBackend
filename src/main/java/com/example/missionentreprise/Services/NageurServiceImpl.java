@@ -165,4 +165,8 @@ public class NageurServiceImpl implements NageurService {
         nageur.setLicence(request.getLicence());
         return nageur;
     }
-}
+    @Override
+    public long countSwimmers() {
+        return nageurRepository.count();}
+
+    }

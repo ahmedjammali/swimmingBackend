@@ -118,5 +118,8 @@ public class GroupeServiceImp implements IGroupeService {
 
         return toDTO(saved);
     }
+    @Override
+    public long countGroups() {
+        return groupeRepository.count();}
+    }
 
-}

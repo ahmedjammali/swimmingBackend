@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-@CrossOrigin(origins = "http://localhost:7334")
+@CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/bassins")
 public class BassinController {
@@ -37,5 +37,9 @@ public class BassinController {
     @DeleteMapping("/{id}")
     public void deleteBassin(@PathVariable Long id) {
         bassinService.deleteBassin(id);
+    }
+    @GetMapping("/count")
+    public long getBassinCount() {
+        return bassinService.countPools();
     }
 }

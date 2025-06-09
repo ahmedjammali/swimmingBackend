@@ -11,6 +11,7 @@ public class EntraineurRequestDTO {
     private String nom;
     private String prenom;
     private String email;
+    private String motDePasse;
     private String specialite;
     private String certification;
     private String club;

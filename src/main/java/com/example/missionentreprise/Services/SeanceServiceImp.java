@@ -1,15 +1,11 @@
 package com.example.missionentreprise.Services;
 
-import com.example.missionentreprise.dtos.EntraineurResponseDTO;
-import com.example.missionentreprise.dtos.GroupeResponseDTO;
-import com.example.missionentreprise.dtos.SeanceRequestDTO;
-import com.example.missionentreprise.dtos.SeanceResponseDTO;
+import com.example.missionentreprise.dtos.*;
 import com.example.missionentreprise.entities.*;
 import com.example.missionentreprise.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -30,7 +26,11 @@ public class SeanceServiceImp implements ISeanceService {
     private GroupeRepository groupeRepository;
 
     @Autowired
+    private NageurRepository nageurRepository;
+
+    @Autowired
     private AttendanceRepository attendanceRepository;
+
     private SeanceResponseDTO toResponseDTO(Seance seance) {
         SeanceResponseDTO dto = new SeanceResponseDTO();
         dto.setId(seance.getId());
@@ -67,7 +67,6 @@ public class SeanceServiceImp implements ISeanceService {
         return dto;
     }
 
-
     private Seance fromRequestDTO(SeanceRequestDTO dto) {
         Seance seance = new Seance();
         seance.setTitre(dto.getTitre());
@@ -95,6 +94,7 @@ public class SeanceServiceImp implements ISeanceService {
                     .orElseThrow(() -> new RuntimeException("Groupe non trouvé avec ID: " + dto.getGroupeId()));
             seance.setGroupe(groupe);
         }
+
         return seance;
     }
 
@@ -163,27 +163,53 @@ public class SeanceServiceImp implements ISeanceService {
                 .map(this::toResponseDTO)
                 .collect(Collectors.toList());
     }
+
     @Override
-    public List<Attendance> getAttendanceForSeance(Long seanceId) {
-        // Récupérer la séance avec son groupe
+    public List<AttendanceResponseDTO> getAttendanceForSeanceDTO(Long seanceId) {
         Seance seance = seanceRepository.findById(seanceId)
                 .orElseThrow(() -> new RuntimeException("Séance non trouvée"));
 
-        Groupe groupe = seance.getGroupe(); // On récupère le groupe lié à la séance
-
-        // Récupérer tous les nageurs du groupe
+        Groupe groupe = seance.getGroupe();
         List<Nageur> nageursDuGroupe = groupe.getNageurs();
 
-        // Récupérer les présences liées à la séance
         List<Attendance> presencesSeance = attendanceRepository.findBySeanceId(seanceId);
 
-        // Filtrer pour ne garder que les présences dont le nageur est dans le groupe
-        return presencesSeance.stream()
+        List<Attendance> filteredAttendances = presencesSeance.stream()
                 .filter(a -> nageursDuGroupe.stream()
-                        .anyMatch(n -> n.getId().equals(a.getNageurId())))
+                        .anyMatch(n -> n.getId().equals(a.getNageur().getId())))
+                .collect(Collectors.toList());
+
+        return filteredAttendances.stream()
+                .map(a -> new AttendanceResponseDTO(
+                        a.getId(),
+                        a.getNageur().getId(),
+                        a.getSeance().getId(),
+                        a.getIsPresent()))
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public void saveAttendanceForSeance(Long seanceId, List<AttendanceRequestDTO> attendanceDTOs) {
+        Seance seance = seanceRepository.findById(seanceId)
+                .orElseThrow(() -> new RuntimeException("Séance introuvable avec id: " + seanceId));
 
+        attendanceRepository.deleteBySeance(seance);
 
+        List<Attendance> attendances = attendanceDTOs.stream()
+                .map(dto -> {
+                    Attendance att = new Attendance();
+                    Nageur nageur = nageurRepository.findById(dto.getNageurId())
+                            .orElseThrow(() -> new RuntimeException("Nageur introuvable avec id: " + dto.getNageurId()));
+                    att.setNageur(nageur);
+                    att.setIsPresent(dto.getIsPresent());
+                    att.setSeance(seance);
+                    return att;
+                }).collect(Collectors.toList());
+
+        attendanceRepository.saveAll(attendances);
+    }
+    @Override
+    public long countSessions() {
+        return seanceRepository.count();
+    }
 }
