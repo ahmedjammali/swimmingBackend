@@ -74,12 +74,8 @@ public class SecurityConfig {
                                 "/api/bassins/count",
                                 "/api/bassins",
                                 "/api/groupes/count",
-                                "/api/groupes","/api/seances"
-
-
-
-
-
+                                "/api/groupes","/api/seances",
+                                "api/statistics/**"
                                 ).permitAll()
                         .anyRequest().authenticated()
                 )
