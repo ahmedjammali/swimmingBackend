@@ -12,7 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
+import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -76,7 +76,7 @@ public class DemandeEntrainementService {
             entraineur.setSpecialite(demande.getSpecialite());
             entraineur.setCertification(demande.getCertification());
             entraineur.setClub(demande.getClub());
-            entraineur.setDateNaissance((java.sql.Date) demande.getDateNaissance());
+            entraineur.setDateNaissance(demande.getDateNaissance());
             entraineur.setImage(demande.getImage());
 
             // Générer un mot de passe temporaire
@@ -84,7 +84,7 @@ public class DemandeEntrainementService {
             entraineur.setMotDePasse(passwordEncoder.encode(tempPassword));
 
             // Définir la date d'inscription
-            entraineur.setDateInscription((java.sql.Date) new Date());
+            entraineur.setDateInscription(new Date(System.currentTimeMillis()));
 
             // Sauvegarder l'entraîneur
             utilisateurRepository.save(entraineur);

@@ -14,6 +14,6 @@ public interface NageurService {
     void deleteNageur(Long id);
     List<NageurDTO> getNageursByGroupeId(Long groupeId);
     List<NageurDTO> getNageursByClub(String club);
-    public long countSwimmers() ;
+    long countSwimmers() ;
 
-    }
+}

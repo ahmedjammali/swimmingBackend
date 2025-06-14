@@ -48,7 +48,7 @@ public class DemandeEntrainementController {
         } catch (IllegalStateException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            return ResponseEntity.internalServerError().body(Map.of("error", "Une erreur est survenue lors de l'acceptation de la demande"));
+            return ResponseEntity.internalServerError().body(Map.of("error",  e.getMessage()));
         }
     }
 

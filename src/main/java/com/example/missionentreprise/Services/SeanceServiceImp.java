@@ -6,6 +6,7 @@ import com.example.missionentreprise.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -25,12 +26,11 @@ public class SeanceServiceImp implements ISeanceService {
     @Autowired
     private GroupeRepository groupeRepository;
 
+
     @Autowired
     private NageurRepository nageurRepository;
-
     @Autowired
     private AttendanceRepository attendanceRepository;
-
     private SeanceResponseDTO toResponseDTO(Seance seance) {
         SeanceResponseDTO dto = new SeanceResponseDTO();
         dto.setId(seance.getId());
@@ -67,6 +67,7 @@ public class SeanceServiceImp implements ISeanceService {
         return dto;
     }
 
+
     private Seance fromRequestDTO(SeanceRequestDTO dto) {
         Seance seance = new Seance();
         seance.setTitre(dto.getTitre());
@@ -94,7 +95,6 @@ public class SeanceServiceImp implements ISeanceService {
                     .orElseThrow(() -> new RuntimeException("Groupe non trouvé avec ID: " + dto.getGroupeId()));
             seance.setGroupe(groupe);
         }
-
         return seance;
     }
 
@@ -163,7 +163,6 @@ public class SeanceServiceImp implements ISeanceService {
                 .map(this::toResponseDTO)
                 .collect(Collectors.toList());
     }
-
     @Override
     public List<AttendanceResponseDTO> getAttendanceForSeanceDTO(Long seanceId) {
         Seance seance = seanceRepository.findById(seanceId)
@@ -212,4 +211,5 @@ public class SeanceServiceImp implements ISeanceService {
     public long countSessions() {
         return seanceRepository.count();
     }
+
 }

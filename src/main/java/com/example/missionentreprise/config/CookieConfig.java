@@ -1,4 +1,4 @@
-/*package com.example.missionentreprise.config;
+package com.example.missionentreprise.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,4 +17,4 @@ public class CookieConfig {
         serializer.setDomainNamePattern("^.+?\\.(\\w+\\.[a-z]+)$");
         return serializer;
     }
-}*/
+}

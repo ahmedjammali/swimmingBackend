@@ -2,7 +2,7 @@ package com.example.missionentreprise.dtos;
 
 import lombok.*;
 
-import java.util.Date;
+import java.sql.Date;
 
 @Data
 @NoArgsConstructor

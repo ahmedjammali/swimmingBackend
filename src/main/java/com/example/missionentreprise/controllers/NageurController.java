@@ -66,5 +66,4 @@ public class NageurController {
     public long getNageurCount() {
         return nageurService.countSwimmers();
     }
-
 }

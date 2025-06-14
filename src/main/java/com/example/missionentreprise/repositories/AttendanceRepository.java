@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
-        List<Attendance> findBySeanceId(Long seanceId);
+    List<Attendance> findBySeanceId(Long seanceId);
     void deleteBySeance(Seance seance);
     @Query("SELECT COUNT(a) FROM Attendance a WHERE a.isPresent = true")
     long countPresent();
@@ -20,6 +20,4 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
 
     @Query("SELECT COUNT(a) FROM Attendance a")
     long countTotal();
-
 }
-

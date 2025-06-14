@@ -43,4 +43,6 @@ public class CompetitionEvent {
     public int hashCode() {
         return Objects.hash(id, title);
     }
+
 }
+

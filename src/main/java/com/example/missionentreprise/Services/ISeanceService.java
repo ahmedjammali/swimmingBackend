@@ -19,13 +19,11 @@ public interface ISeanceService {
 
     void deleteSeance(Long id);
     List<SeanceResponseDTO> getCancelledSeances();
-
     List<AttendanceResponseDTO> getAttendanceForSeanceDTO(Long seanceId);
 
     // Dans ISeanceService
     void saveAttendanceForSeance(Long seanceId, List<AttendanceRequestDTO> attendanceDTOs);
-    public long countSessions() ;
+    long countSessions() ;
 
 
-    }
-
+}

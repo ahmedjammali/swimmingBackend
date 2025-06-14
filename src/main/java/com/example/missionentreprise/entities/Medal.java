@@ -48,4 +48,6 @@ public class Medal {
     public int hashCode() {
         return Objects.hash(id, type, eventTitle);
     }
+
 }
+

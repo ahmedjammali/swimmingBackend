@@ -28,19 +28,19 @@ import java.util.*;
 
 @Service
 public class AuthService {
-
+    @Autowired
     private UtilisateurRepository utilisateurRepository;
-
+    @Autowired
     private VerificationTokenRepository tokenRepository;
-
+    @Autowired
     private PasswordEncoder passwordEncoder;
-
+    @Autowired
     private EmailService emailService;
     @Autowired
     private RecaptchaService recaptchaService;
-
+    @Autowired
     private DemandeEntrainementRepository demandeEntrainementRepository;
-
+    @Autowired
     private DemandeVerificationTokenRepository tokenDemandeEntrainementRepository;
 
     private static final int SESSION_DURATION_SHORT = 24 * 60 * 60; // 1 jour
@@ -81,14 +81,13 @@ public class AuthService {
                 // Conversion sécurisée de la date de naissance
                 if (request.getDateNaissance() != null && !request.getDateNaissance().isEmpty()) {
                     try {
-                        LocalDate dateNaissance = LocalDate.parse(request.getDateNaissance(),
-                                DateTimeFormatter.ISO_DATE);
-                        nageur.setDateNaissance((Date) java.util.Date.from(
-                                dateNaissance.atStartOfDay(ZoneId.systemDefault()).toInstant()));
+                        LocalDate dateNaissance = LocalDate.parse(request.getDateNaissance(), DateTimeFormatter.ISO_DATE);
+                        nageur.setDateNaissance(java.sql.Date.valueOf(dateNaissance));
                     } catch (DateTimeParseException e) {
                         throw new Exception("Format de date invalide. Utilisez le format YYYY-MM-DD");
                     }
                 }
+
 
                 nageur.setSexe(request.getSexe());
                 nageur.setClub(request.getClub());

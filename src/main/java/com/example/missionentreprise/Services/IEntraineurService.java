@@ -11,5 +11,6 @@ public interface IEntraineurService {
     void deleteEntraineur(Long id);
     EntraineurResponseDTO getEntraineur(Long id);
     List<EntraineurResponseDTO> getAllEntraineurs();
-    public long countCoaches();
+    long countCoaches();
+
 }

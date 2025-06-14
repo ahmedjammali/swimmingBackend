@@ -169,4 +169,4 @@ public class NageurServiceImpl implements NageurService {
     public long countSwimmers() {
         return nageurRepository.count();}
 
-    }
+}

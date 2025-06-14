@@ -37,10 +37,11 @@ import java.util.Optional;
 @RequestMapping("/api/auth")
 
 public class AuthController {
-
+    @Autowired
     private AuthService authService;
+    @Autowired
     private UtilisateurRepository utilisateurRepository;
-
+    @Autowired
     private VerificationTokenRepository tokenRepository;
 
     @PutMapping("/update")

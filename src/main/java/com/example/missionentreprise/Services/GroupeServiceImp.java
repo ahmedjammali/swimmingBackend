@@ -121,5 +121,5 @@ public class GroupeServiceImp implements IGroupeService {
     @Override
     public long countGroups() {
         return groupeRepository.count();}
-    }
+}
 

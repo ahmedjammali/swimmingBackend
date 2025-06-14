@@ -31,4 +31,6 @@ public interface MedalRepository extends JpaRepository<Medal, Long> {
     // Find medals by athlete name
     @Query("SELECT m FROM Medal m JOIN m.athleteResult ar WHERE ar.fullName = :athleteName")
     List<Medal> findByAthleteName(String athleteName);
+
 }
+

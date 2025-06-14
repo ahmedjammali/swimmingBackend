@@ -49,6 +49,7 @@ public class BassinServiceImp implements IBassinService {
     public List<Bassin> getAllBassins() {
         return bassinRepository.findAll();
     }
+
     @Override
     public long countPools() {
         return bassinRepository.count();

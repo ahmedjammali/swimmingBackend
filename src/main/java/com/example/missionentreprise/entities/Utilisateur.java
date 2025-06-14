@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.sql.Date;
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -28,7 +28,6 @@ public abstract class Utilisateur {
     private Date dateNaissance;
     private String club;
     private String sexe;
-
     @Lob
     @Column(columnDefinition = "LONGTEXT")
     private String image;
