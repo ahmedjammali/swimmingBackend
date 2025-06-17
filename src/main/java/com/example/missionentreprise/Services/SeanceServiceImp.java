@@ -5,6 +5,7 @@ import com.example.missionentreprise.entities.*;
 import com.example.missionentreprise.repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -188,6 +189,7 @@ public class SeanceServiceImp implements ISeanceService {
     }
 
     @Override
+    @Transactional
     public void saveAttendanceForSeance(Long seanceId, List<AttendanceRequestDTO> attendanceDTOs) {
         Seance seance = seanceRepository.findById(seanceId)
                 .orElseThrow(() -> new RuntimeException("Séance introuvable avec id: " + seanceId));

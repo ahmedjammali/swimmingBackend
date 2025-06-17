@@ -26,6 +26,7 @@ public abstract class Utilisateur {
     private String telephone;
     private Date dateInscription;
     private Date dateNaissance;
+    @Column(columnDefinition = "VARCHAR(255) DEFAULT 'EST'")
     private String club;
     private String sexe;
     @Lob
