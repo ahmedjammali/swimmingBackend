@@ -1,11 +1,10 @@
 package com.example.missionentreprise.Services;
 
-import com.example.missionentreprise.entities.DemandeEntrainement;
-import com.example.missionentreprise.entities.Entraineur;
-import com.example.missionentreprise.entities.StatutDemande;
+import com.example.missionentreprise.entities.*;
 import com.example.missionentreprise.repositories.DemandeEntrainementRepository;
 import com.example.missionentreprise.repositories.DemandeVerificationTokenRepository;
 import com.example.missionentreprise.repositories.UtilisateurRepository;
+import com.example.missionentreprise.repositories.VerificationTokenRepository;
 import jakarta.mail.MessagingException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,6 +17,9 @@ import java.util.Optional;
 
 @Service
 public class DemandeEntrainementService {
+
+    @Autowired
+    private VerificationTokenRepository verificationTokenRepository;
 
     @Autowired
     private DemandeEntrainementRepository demandeEntrainementRepository;
@@ -66,6 +68,14 @@ public class DemandeEntrainementService {
                 throw new IllegalStateException("Cette demande ne peut pas être acceptée car elle n'est pas en attente");
             }
 
+            // Récupérer le token de vérification de la demande
+            Optional<DemandeVerificationToken> demandeTokenOpt = tokenRepository.findByDemandeIdAndType(id, "TRAINING_REQUEST");
+            if (demandeTokenOpt.isEmpty()) {
+                throw new IllegalStateException("Token de vérification de la demande non trouvé");
+            }
+
+            DemandeVerificationToken demandeToken = demandeTokenOpt.get();
+
             // Créer un nouvel entraîneur
             Entraineur entraineur = new Entraineur();
             entraineur.setNom(demande.getNom());
@@ -87,7 +97,24 @@ public class DemandeEntrainementService {
             entraineur.setDateInscription(new Date(System.currentTimeMillis()));
 
             // Sauvegarder l'entraîneur
-            utilisateurRepository.save(entraineur);
+            entraineur = utilisateurRepository.save(entraineur);
+
+            // NOUVEAU : Transférer le token de vérification vers la table VerificationToken
+            VerificationToken newVerificationToken = new VerificationToken();
+            newVerificationToken.setToken(demandeToken.getToken()); // Réutiliser le même token
+            newVerificationToken.setCode(demandeToken.getCode()); // Réutiliser le même code
+            newVerificationToken.setUtilisateur(entraineur); // Associer au nouvel entraîneur
+            newVerificationToken.setType("EMAIL_VERIFICATION"); // Changer le type
+            newVerificationToken.setUsed(true); // Marquer comme utilisé car l'email était déjà vérifié
+            newVerificationToken.setExpiryDate(demandeToken.getExpiryDate()); // Garder la même date d'expiration
+
+            // Sauvegarder le nouveau token
+            verificationTokenRepository.save(newVerificationToken);
+
+            // Optionnel : Marquer l'ancien token comme utilisé ou le supprimer
+            demandeToken.setUsed(true);
+            tokenRepository.save(demandeToken);
+            // Ou alternativement : tokenRepository.delete(demandeToken);
 
             // Mettre à jour le statut de la demande
             demande.setStatut(StatutDemande.ACCEPTEE);
