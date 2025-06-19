@@ -377,4 +377,13 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+    @GetMapping("/validate-licence")
+    public ResponseEntity<?> validateLicence(@RequestParam String code) {
+        try {
+            boolean isValid = authService.isLicenceCodeValid(code);
+            return ResponseEntity.ok(Map.of("valid", isValid));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
 }

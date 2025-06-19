@@ -28,49 +28,23 @@ public class RegisterRequest {
     @NotBlank(message = "La confirmation du mot de passe est obligatoire")
     private String confirmMotDePasse;
 
-    // Changement de int à String pour être cohérent avec l'entité Utilisateur
     private String telephone;
-
     private String image;
 
     @NotBlank(message = "Le type d'utilisateur est obligatoire")
-    private String typeUtilisateur; // "NAGEUR", "ENTRAINEUR", "ADMINISTRATEUR"
+    private String typeUtilisateur;
 
     // Pour les nageurs
     private String niveau;
 
-    // Ajout d'un pattern pour valider le format de la date
     @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "Le format de la date doit être YYYY-MM-DD")
     private String dateNaissance;
 
-    // Champs spécifiques aux nageurs
-    private String club;
     private String sexe;
-    private String licence;
 
-    public String getClub() {
-        return club;
-    }
-
-    public void setClub(String club) {
-        this.club = club;
-    }
-
-    public String getSexe() {
-        return sexe;
-    }
-
-    public void setSexe(String sexe) {
-        this.sexe = sexe;
-    }
-
-    public String getLicence() {
-        return licence;
-    }
-
-    public void setLicence(String licence) {
-        this.licence = licence;
-    }
+    // Nouveau champ pour la licence
+    @NotBlank(message = "Le code de licence est obligatoire pour les nageurs")
+    private String licenceCode;
 
     // Pour les entraineurs
     private String specialite;
@@ -179,5 +153,21 @@ public class RegisterRequest {
 
     public void setImage(String image) {
         this.image = image;
+    }
+
+    public String getSexe() {
+        return sexe;
+    }
+
+    public void setSexe(String sexe) {
+        this.sexe = sexe;
+    }
+
+    public String getLicenceCode() {
+        return licenceCode;
+    }
+
+    public void setLicenceCode(String licenceCode) {
+        this.licenceCode = licenceCode;
     }
 }

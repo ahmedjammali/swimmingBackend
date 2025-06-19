@@ -84,7 +84,8 @@ public class SecurityConfig {
                                 "/api/seances/{id}",
                                 "/api/seances/{seanceId}/attendances",
 
-                                "/api/statistics/**"
+                                "/api/statistics/**",
+                                "/api/auth/validate-licence"
 
                                 ).permitAll()
                         .anyRequest().authenticated()

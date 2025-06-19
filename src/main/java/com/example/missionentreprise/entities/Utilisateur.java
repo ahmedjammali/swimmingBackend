@@ -27,7 +27,7 @@ public abstract class Utilisateur {
     private Date dateInscription;
     private Date dateNaissance;
     @Column(columnDefinition = "VARCHAR(255) DEFAULT 'EST'")
-    private String club;
+    private String club = "EST";
     private String sexe;
     @Lob
     @Column(columnDefinition = "LONGTEXT")

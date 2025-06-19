@@ -1,7 +1,9 @@
 package com.example.missionentreprise.entities;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Lob;
 import jakarta.persistence.OneToMany;
 import lombok.*;
 
@@ -16,7 +18,15 @@ import java.util.List;
 public class Entraineur extends Utilisateur {
 
     private String specialite;
-    private String certification;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String certification; // Stockage en base64 du fichier de certification
+
+    // Nouveau champ : CV
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String cv; // Stockage en base64 du CV
 
     @OneToMany(mappedBy = "entraineur")
     @JsonManagedReference

@@ -17,11 +17,15 @@ public class Nageur extends Utilisateur {
     @Enumerated(EnumType.STRING)
     private Niveau niveau;
 
-
     private String licence;
 
     @ManyToOne
     @JoinColumn(name = "groupe_id")
     @JsonBackReference
     private Groupe groupe;
+
+    // Nouvelle relation avec la table Licences
+    @OneToOne
+    @JoinColumn(name = "licence_id")
+    private Licences licenceEntity;
 }

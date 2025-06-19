@@ -5,10 +5,7 @@ import com.example.missionentreprise.dtos.RegisterRequest;
 import com.example.missionentreprise.dtos.ResetPasswordRequest;
 import com.example.missionentreprise.dtos.DemandeEntrainementRequest;
 import com.example.missionentreprise.entities.*;
-import com.example.missionentreprise.repositories.DemandeVerificationTokenRepository;
-import com.example.missionentreprise.repositories.UtilisateurRepository;
-import com.example.missionentreprise.repositories.VerificationTokenRepository;
-import com.example.missionentreprise.repositories.DemandeEntrainementRepository;
+import com.example.missionentreprise.repositories.*;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.transaction.Transactional;
@@ -42,6 +39,8 @@ public class AuthService {
     private DemandeEntrainementRepository demandeEntrainementRepository;
     @Autowired
     private DemandeVerificationTokenRepository tokenDemandeEntrainementRepository;
+    @Autowired
+    private LicencesRepository licencesRepository;
 
     private static final int SESSION_DURATION_SHORT = 24 * 60 * 60; // 1 jour
     private static final int SESSION_DURATION_LONG = 30 * 24 * 60 * 60; // 30 jours
@@ -68,6 +67,19 @@ public class AuthService {
             case "NAGEUR":
                 Nageur nageur = new Nageur();
 
+                // Validation et attribution de la licence
+                if (request.getLicenceCode() == null || request.getLicenceCode().trim().isEmpty()) {
+                    throw new Exception("Le code de licence est obligatoire pour les nageurs");
+                }
+
+                // Vérifier si la licence existe et n'est pas utilisée
+                Optional<Licences> licenceOpt = licencesRepository.findByCodeAndUsedFalse(request.getLicenceCode().trim());
+                if (licenceOpt.isEmpty()) {
+                    throw new Exception("Code de licence invalide ou déjà utilisé");
+                }
+
+                Licences licence = licenceOpt.get();
+
                 // Conversion sécurisée du niveau String vers Enum
                 try {
                     if (request.getNiveau() != null && !request.getNiveau().isEmpty()) {
@@ -88,14 +100,18 @@ public class AuthService {
                     }
                 }
 
-
                 nageur.setSexe(request.getSexe());
-                nageur.setClub(request.getClub());
+                nageur.setLicence(request.getLicenceCode()); // Stocker le code de licence
+                nageur.setLicenceEntity(licence); // Associer l'entité licence
 
                 utilisateur = nageur;
+
+                // Marquer la licence comme utilisée et l'associer au nageur
+                licence.setUsed(true);
+                licence.setNageur(nageur);
+                licencesRepository.save(licence);
+
                 break;
-
-
 
             default:
                 throw new Exception("Type d'utilisateur invalide");
@@ -106,13 +122,9 @@ public class AuthService {
         utilisateur.setPrenom(request.getPrenom());
         utilisateur.setEmail(request.getEmail());
         utilisateur.setMotDePasse(passwordEncoder.encode(request.getMotDePasse()));
-
-        // Conversion du téléphone en String
         utilisateur.setTelephone(String.valueOf(request.getTelephone()));
-
         utilisateur.setDateInscription(new Date(System.currentTimeMillis()));
         utilisateur.setImage(request.getImage());
-
 
         // Sauvegarder l'utilisateur
         utilisateur = utilisateurRepository.save(utilisateur);
@@ -135,9 +147,16 @@ public class AuthService {
         return verificationCode;
     }
 
+    // Méthode pour vérifier si un code de licence est valide
+    public boolean isLicenceCodeValid(String licenceCode) {
+        if (licenceCode == null || licenceCode.trim().isEmpty()) {
+            return false;
+        }
+        return licencesRepository.findByCodeAndUsedFalse(licenceCode.trim()).isPresent();
+    }
+
     @Transactional
     public boolean verifyEmail(String token) {
-        // Ajouter des logs pour déboguer
         System.out.println("Tentative de vérification avec token: " + token);
 
         Optional<VerificationToken> verificationToken = tokenRepository.findByToken(token);
@@ -200,14 +219,7 @@ public class AuthService {
                 Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + utilisateur.get().getClass().getSimpleName().toUpperCase()))
         );
 
-        // Définir l'authentification dans le contexte de sécurité
         SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        // Si "Se souvenir de moi" est activé, créer un token de session longue durée
-        if (Boolean.TRUE.equals(request.getRememberMe()) && response != null) {
-            // La gestion des cookies est maintenant gérée par Spring Security
-            // Nous n'avons pas besoin d'ajouter manuellement un cookie ici
-        }
 
         return utilisateur.get();
     }
@@ -220,30 +232,25 @@ public class AuthService {
             throw new Exception("Utilisateur non trouvé");
         }
 
-        // Générer un nouveau code de vérification
         String verificationCode = generateVerificationCode();
 
-        // Récupérer le token existant ou en créer un nouveau
         Optional<VerificationToken> existingToken = tokenRepository.findByUtilisateurIdAndType(
                 utilisateur.get().getId(), "EMAIL_VERIFICATION");
 
         VerificationToken verificationToken;
 
         if (existingToken.isPresent()) {
-            // Mettre à jour le token existant
             verificationToken = existingToken.get();
             verificationToken.setCode(verificationCode);
             verificationToken.setUsed(false);
-            verificationToken.setExpiryDate(new Date(System.currentTimeMillis() + 24 * 60 * 60 * 1000)); // 24 heures
+            verificationToken.setExpiryDate(new Date(System.currentTimeMillis() + 24 * 60 * 60 * 1000));
         } else {
-            // Créer un nouveau token
             String token = UUID.randomUUID().toString();
             verificationToken = new VerificationToken(token, utilisateur.get(), "EMAIL_VERIFICATION", verificationCode);
         }
 
         tokenRepository.save(verificationToken);
 
-        // Envoyer l'email avec le nouveau code
         try {
             emailService.sendVerificationEmail(utilisateur.get().getEmail(), verificationToken.getToken(), verificationCode);
         } catch (MessagingException e) {
@@ -261,7 +268,6 @@ public class AuthService {
             if (utilisateur.isPresent()) {
                 String token = UUID.randomUUID().toString();
 
-                // Supprimer tous les anciens tokens de réinitialisation pour cet utilisateur
                 List<VerificationToken> oldTokens = tokenRepository.findAllByUtilisateurIdAndType(
                         utilisateur.get().getId(), "PASSWORD_RESET");
                 if (!oldTokens.isEmpty()) {
@@ -269,11 +275,9 @@ public class AuthService {
                     tokenRepository.flush();
                 }
 
-                // Créer un nouveau token
                 VerificationToken verificationToken = new VerificationToken(token, utilisateur.get(), "PASSWORD_RESET");
                 tokenRepository.save(verificationToken);
 
-                // Envoyer l'email
                 emailService.sendPasswordResetEmail(utilisateur.get().getEmail(), token);
             }
         } catch (Exception e) {
@@ -300,7 +304,6 @@ public class AuthService {
         utilisateur.setMotDePasse(passwordEncoder.encode(request.getMotDePasse()));
         utilisateurRepository.save(utilisateur);
 
-        // Marquer le token comme utilisé
         VerificationToken tokenEntity = verificationToken.get();
         tokenEntity.setUsed(true);
         tokenRepository.save(tokenEntity);
@@ -317,7 +320,6 @@ public class AuthService {
             if (verificationToken.isPresent() && !verificationToken.get().isUsed() && !verificationToken.get().isExpired()) {
                 VerificationToken tokenEntity = verificationToken.get();
 
-                // Vérifier que le code fourni correspond au code stocké
                 if (code.equals(tokenEntity.getCode())) {
                     tokenEntity.setUsed(true);
                     tokenRepository.save(tokenEntity);
@@ -330,22 +332,18 @@ public class AuthService {
 
     @Transactional
     public Map<String, Object> createDemandeEntrainement(DemandeEntrainementRequest request) throws Exception {
-        // Vérifier la confirmation d'email
         if (!request.getEmail().equals(request.getConfirmEmail())) {
             throw new Exception("Les adresses email ne correspondent pas");
         }
 
-        // Vérifier la confirmation du mot de passe
         if (!request.getMotDePasse().equals(request.getConfirmMotDePasse())) {
             throw new Exception("Les mots de passe ne correspondent pas");
         }
 
-        // Vérifier si l'email est déjà utilisé
         if (utilisateurRepository.existsByEmail(request.getEmail())) {
             throw new Exception("Cet email est déjà utilisé");
         }
 
-        // Créer la demande d'entraînement
         DemandeEntrainement demande = new DemandeEntrainement();
         demande.setNom(request.getNom());
         demande.setPrenom(request.getPrenom());
@@ -354,13 +352,13 @@ public class AuthService {
         demande.setSexe(request.getSexe());
         demande.setSpecialite(request.getSpecialite());
         demande.setCertification(request.getCertification());
-        demande.setClub(request.getClub());
+        demande.setCv(request.getCv());
         demande.setMessage(request.getMessage());
         demande.setImage(request.getImage());
         demande.setDateDemande(new java.util.Date());
         demande.setDateNaissance(request.getDateNaissance());
         demande.setStatut(StatutDemande.EN_ATTENTE);
-        demande = demandeEntrainementRepository.save(demande); // Sauvegarde et récupère l'id
+        demande = demandeEntrainementRepository.save(demande);
 
         String verificationCode = generateVerificationCode();
         String token = UUID.randomUUID().toString();
@@ -398,7 +396,7 @@ public class AuthService {
 
     private String generateVerificationCode() {
         Random random = new Random();
-        int code = 100000 + random.nextInt(900000); // Génère un nombre à 6 chiffres
+        int code = 100000 + random.nextInt(900000);
         return String.valueOf(code);
     }
 }

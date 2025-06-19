@@ -29,8 +29,18 @@ public class DemandeEntrainement {
 
     // Informations professionnelles
     private String specialite;
-    private String certification;
-    private String club;
+
+    // Modification : certification devient une pièce jointe
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String certification; // Stockage en base64 du fichier de certification
+
+    private String club = "EST";
+
+    // Nouveau champ : CV en pièce jointe
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String cv; // Stockage en base64 du CV
 
     // Informations de la demande
     @Temporal(TemporalType.TIMESTAMP)

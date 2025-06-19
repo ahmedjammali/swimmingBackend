@@ -42,11 +42,8 @@ public class DemandeEntrainementRequest {
     @NotBlank(message = "La spécialité est obligatoire")
     private String specialite;
 
-    @NotBlank(message = "La certification est obligatoire")
+    // Modification : certification devient optionnelle car c'est maintenant un fichier
     private String certification;
-
-    @NotBlank(message = "Le club est obligatoire")
-    private String club;
 
     @NotBlank(message = "Le message est obligatoire")
     @Size(min = 10, message = "Le message doit contenir au moins 10 caractères")
@@ -55,6 +52,10 @@ public class DemandeEntrainementRequest {
     private Long id;
     private String image;
 
+    // Nouveau champ : CV
+    private String cv;
+
+    // Getters et setters
     public Long getId() {
         return id;
     }
@@ -151,14 +152,6 @@ public class DemandeEntrainementRequest {
         this.certification = certification;
     }
 
-    public String getClub() {
-        return club;
-    }
-
-    public void setClub(String club) {
-        this.club = club;
-    }
-
     public String getMessage() {
         return message;
     }
@@ -173,5 +166,13 @@ public class DemandeEntrainementRequest {
 
     public void setImage(String image) {
         this.image = image;
+    }
+
+    public String getCv() {
+        return cv;
+    }
+
+    public void setCv(String cv) {
+        this.cv = cv;
     }
 }

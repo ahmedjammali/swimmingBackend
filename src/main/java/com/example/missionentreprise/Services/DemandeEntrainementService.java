@@ -84,7 +84,8 @@ public class DemandeEntrainementService {
             entraineur.setTelephone(demande.getTelephone());
             entraineur.setSexe(demande.getSexe());
             entraineur.setSpecialite(demande.getSpecialite());
-            entraineur.setCertification(demande.getCertification());
+            entraineur.setCertification(demande.getCertification()); // Transfert du fichier de certification
+            entraineur.setCv(demande.getCv()); // Nouveau : transfert du CV
             entraineur.setClub(demande.getClub());
             entraineur.setDateNaissance(demande.getDateNaissance());
             entraineur.setImage(demande.getImage());
@@ -99,22 +100,21 @@ public class DemandeEntrainementService {
             // Sauvegarder l'entraîneur
             entraineur = utilisateurRepository.save(entraineur);
 
-            // NOUVEAU : Transférer le token de vérification vers la table VerificationToken
+            // Transférer le token de vérification vers la table VerificationToken
             VerificationToken newVerificationToken = new VerificationToken();
-            newVerificationToken.setToken(demandeToken.getToken()); // Réutiliser le même token
-            newVerificationToken.setCode(demandeToken.getCode()); // Réutiliser le même code
-            newVerificationToken.setUtilisateur(entraineur); // Associer au nouvel entraîneur
-            newVerificationToken.setType("EMAIL_VERIFICATION"); // Changer le type
-            newVerificationToken.setUsed(true); // Marquer comme utilisé car l'email était déjà vérifié
-            newVerificationToken.setExpiryDate(demandeToken.getExpiryDate()); // Garder la même date d'expiration
+            newVerificationToken.setToken(demandeToken.getToken());
+            newVerificationToken.setCode(demandeToken.getCode());
+            newVerificationToken.setUtilisateur(entraineur);
+            newVerificationToken.setType("EMAIL_VERIFICATION");
+            newVerificationToken.setUsed(true);
+            newVerificationToken.setExpiryDate(demandeToken.getExpiryDate());
 
             // Sauvegarder le nouveau token
             verificationTokenRepository.save(newVerificationToken);
 
-            // Optionnel : Marquer l'ancien token comme utilisé ou le supprimer
+            // Marquer l'ancien token comme utilisé
             demandeToken.setUsed(true);
             tokenRepository.save(demandeToken);
-            // Ou alternativement : tokenRepository.delete(demandeToken);
 
             // Mettre à jour le statut de la demande
             demande.setStatut(StatutDemande.ACCEPTEE);
@@ -124,13 +124,13 @@ public class DemandeEntrainementService {
             try {
                 emailService.sendDemandeAccepteeEmail(demande.getEmail(), demande.getNom(), demande.getPrenom(), tempPassword);
             } catch (MessagingException e) {
-                // Log l'erreur mais ne pas bloquer le processus
                 System.err.println("Erreur lors de l'envoi de l'email d'acceptation: " + e.getMessage());
             }
         } else {
             throw new IllegalStateException("Demande non trouvée");
         }
     }
+
 
     @Transactional
     public void refuserDemande(Long id) {
